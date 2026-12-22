@@ -2,6 +2,7 @@
 	import Contact from '#lib/Contact.svelte';
 	import Gallery from '#lib/Gallery.svelte';
 	import Header from '#lib/Header.svelte';
+	import Mobile from '#lib/Mobile.svelte';
 	import Project from '#lib/Project.svelte';
 	import Skills from '#lib/Skills.svelte';
 	import { pager } from '#lib/motion.js';
@@ -23,19 +24,22 @@
 	<meta property="og:description" content={description} />
 </svelte:head>
 
-<Header />
+<div class="desktop">
+	<Header />
 
-<main id="top" {@attach pager}>
-	<Gallery />
+	<main id="top" {@attach pager}>
+		<Gallery />
 
-	<div>
-		<Skills />
-		{#each projects as project (project.id)}
-			<Project {project} />
-		{/each}
-		<Contact />
-	</div>
-</main>
+		<div>
+			<Skills />
+			{#each projects as project (project.id)}
+				<Project {project} />
+			{/each}
+			<Contact />
+		</div>
+	</main>
+</div>
+<Mobile />
 
 <style>
 	main {

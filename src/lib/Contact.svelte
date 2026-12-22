@@ -85,27 +85,6 @@
 			transform: translateY(-0.1em);
 		}
 	}
-	@media (max-width: 599px) {
-		section {
-			gap: 24px;
-		}
-		/* 버튼을 엄지가 닿는 아래쪽에 크게 둔다. */
-		.top {
-			display: contents;
-		}
-		h2 {
-			font-size: 2.25rem;
-		}
-		.ways {
-			order: 1;
-			flex-direction: column;
-		}
-		.ways a {
-			padding: 14px 24px;
-			border-radius: 29px;
-			text-align: center;
-		}
-	}
 	section :focus-visible {
 		outline-color: #000;
 		box-shadow: 0 0 0 3px #fff;

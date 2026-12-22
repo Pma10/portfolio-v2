@@ -1,13 +1,7 @@
 <script>
 	import { reveal, scene } from './motion.js';
-	import { projects } from './projects.js';
+	import { projects, skills } from './projects.js';
 
-	const groups = [
-		['언어', ['Kotlin', 'Java', 'Go', 'Python', 'TypeScript', 'JavaScript']],
-		['백엔드', ['FastAPI', 'Spring', 'Node.js', 'Flask', 'Paper API', 'Discord.py']],
-		['프론트엔드', ['Svelte', 'React', 'Next.js']],
-		['데이터베이스와 운영', ['MongoDB', 'PostgreSQL', 'Linux', 'Docker']]
-	];
 	const uses = (project, skill) => project.stack.split(', ').includes(skill);
 
 	// 마우스를 올리면 잠깐, 누르면 계속 강조한다.
@@ -36,10 +30,10 @@
 	</div>
 
 	<dl>
-		{#each groups as [label, skills], i}
+		{#each skills as [label, names], i}
 			<div style:--from={i % 2 ? 1 : -1}>
 				<dt>{label}</dt>
-				{#each skills as skill}
+				{#each names as skill}
 					<dd class={{ dim: active && !uses(active, skill) }}>
 						{skill}{#each projects.filter((p) => uses(p, skill)) as p}<img
 								src={p.icon}
@@ -145,62 +139,5 @@
 		margin-left: 0.22em;
 		border-radius: 0.16em;
 		vertical-align: -0.03em;
-	}
-	@media (max-width: 899px) {
-		section {
-			display: flex;
-			flex-direction: column;
-			align-items: stretch;
-			justify-content: space-between;
-			gap: 12px;
-		}
-		.intro {
-			grid-template-columns: minmax(0, 1fr);
-			gap: 10px;
-		}
-		.intro p {
-			line-height: 1.5;
-			letter-spacing: -0.02em;
-			text-wrap: pretty;
-		}
-		.hint {
-			margin: 0;
-		}
-		/* 버튼 줄이 판의 가장자리까지 이어져 옆으로 밀린다. */
-		.projects {
-			flex-wrap: nowrap;
-			overflow-x: auto;
-			scrollbar-width: none;
-			margin: 0 -20px;
-			padding: 0 20px;
-		}
-		button {
-			flex: none;
-		}
-		dl {
-			gap: 4px;
-		}
-		dl > div {
-			gap: 0 0.8em;
-			font-size: clamp(1.1875rem, 5.3vw, 1.75rem);
-		}
-		dt {
-			line-height: 1.25;
-		}
-		dd {
-			line-height: 1.35;
-		}
-	}
-	@media (min-width: 600px) and (max-width: 899px) {
-		section {
-			justify-content: center;
-			gap: 40px;
-		}
-		dl {
-			gap: 24px;
-		}
-		dl > div {
-			font-size: clamp(1.75rem, 4.6vw, 2.5rem);
-		}
 	}
 </style>

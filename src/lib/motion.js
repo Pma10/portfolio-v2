@@ -17,17 +17,8 @@ const schedule = () => (frame ||= requestAnimationFrame(update));
  */
 export function scene(anchor) {
 	const target = anchor.nextElementSibling;
-	const size = new ResizeObserver(() => {
-		target.style.setProperty('--h', `${target.offsetHeight}px`);
-		const root = document.documentElement;
-		const room = innerHeight - parseFloat(getComputedStyle(anchor).scrollMarginTop);
-		const bottom = parseFloat(getComputedStyle(root).getPropertyValue('--bottom'));
-		const fits = [...document.querySelectorAll('.panel')].every((p) => p.offsetHeight <= room - bottom + 1);
-		root.classList.toggle('fits', fits && document.querySelector('main > section').offsetHeight <= innerHeight + 1);
-	});
+	const size = new ResizeObserver(() => target.style.setProperty('--h', `${target.offsetHeight}px`));
 	size.observe(target);
-	// 첫 화면만 달라져도(글꼴이 늦게 도착한 때 등) 다시 판단한다.
-	size.observe(document.body);
 	if (calm()) return () => size.disconnect();
 	const next = target.nextElementSibling;
 	const run = () => {
@@ -73,7 +64,7 @@ export function pager(main) {
 	let busy = 0;
 	const wheel = (e) => {
 		if (e.ctrlKey || Math.abs(e.deltaX) > Math.abs(e.deltaY) || !e.deltaY) return;
-		if (getComputedStyle(document.documentElement).scrollSnapType !== 'y mandatory') return;
+		if (getComputedStyle(document.documentElement).scrollSnapType === 'none') return;
 		e.preventDefault();
 
 		// 화면이 버벅여도 실제로 굴린 간격을 재도록 이벤트가 생긴 시각을 쓴다.

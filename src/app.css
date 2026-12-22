@@ -5,11 +5,25 @@
 	--head: 4.5rem;
 	/* 화면이 멈추는 높이. 고정된 헤더 바로 아래다. */
 	--top: var(--head);
-	/* 화면 아래에 비워 두는 높이. 휴대폰에서는 독이 여기에 놓인다. */
 	--bottom: 12px;
 	--pad: clamp(20px, 2.8vw, 48px);
 	/* 목표를 살짝 넘었다가 돌아오는 움직임 */
 	--spring: linear(0, 0.012 1.6%, 0.05 3.4%, 0.412 11.6%, 0.75 19.2%, 0.98 26.6%, 1.074 34.4%, 1.082 41.2%, 1.02 57%, 0.994 70.6%, 1);
+}
+/* 휴대폰은 읽기 좋은 목록을 따로 보여준다. */
+.desktop {
+	display: contents;
+}
+.mobile {
+	display: none;
+}
+@media (max-width: 899px), (max-height: 499px) {
+	.desktop {
+		display: none;
+	}
+	.mobile {
+		display: block;
+	}
 }
 * {
 	box-sizing: border-box;
@@ -64,29 +78,11 @@ button {
 	/* 완전히 덮이면 다음 판의 둥근 모서리 뒤로 비치지 않게 한다. */
 	opacity: calc((1 - var(--out, 0)) * 100);
 }
-@media (max-width: 899px) {
-	:root {
-		--head: 0px;
-		--top: 8px;
-		--bottom: 72px;
-	}
-	.panel {
-		margin-inline: 8px;
-		padding: 20px;
-		border-radius: 24px;
-	}
-}
 .anchor,
 main > section {
 	scroll-snap-align: start;
 	scroll-snap-stop: always;
 	scroll-margin-top: var(--top);
-}
-/* 손가락으로 쓸면 한 화면씩 넘어간다. 화면보다 긴 판이 있으면 끝까지 읽을 수 있게 끈다. */
-@media (pointer: coarse) {
-	html.fits {
-		scroll-snap-type: y mandatory;
-	}
 }
 /* 두 값이 없으면 기울어지지 않은 모습이다. motion.js의 tilt가 채운다. */
 .tilt {
@@ -129,8 +125,12 @@ main > section {
 		scroll-behavior: auto;
 	}
 	*,
-	*::before {
+	::before,
+	::after {
 		transition: none !important;
 		animation: none !important;
+	}
+	::details-content {
+		transition: none !important;
 	}
 }
