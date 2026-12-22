@@ -1,0 +1,129 @@
+:root {
+	--bg: #0d0d0d;
+	--text: #f2f2f2;
+	--soft: #b8b8b8;
+	--head: 4.5rem;
+	/* 프로젝트 화면이 멈추는 높이. 화면을 쌓을 때는 고정된 헤더 바로 아래다. */
+	--top: 12px;
+	--pad: clamp(20px, 2.8vw, 48px);
+	/* 목표를 살짝 넘었다가 돌아오는 움직임 */
+	--spring: linear(0, 0.012 1.6%, 0.05 3.4%, 0.412 11.6%, 0.75 19.2%, 0.98 26.6%, 1.074 34.4%, 1.082 41.2%, 1.02 57%, 0.994 70.6%, 1);
+}
+* {
+	box-sizing: border-box;
+	margin: 0;
+}
+html {
+	/* 큰 모니터에서는 글자도 함께 커진다. */
+	font-size: max(100%, 0.9vw);
+	scroll-behavior: smooth;
+}
+body {
+	font-family: 'Pretendard Variable', system-ui, sans-serif;
+	font-size: 1.125rem;
+	line-height: 1.65;
+	word-break: keep-all;
+	background: var(--bg);
+	color: var(--text);
+	-webkit-font-smoothing: antialiased;
+}
+img {
+	display: block;
+}
+a {
+	color: inherit;
+	text-underline-offset: 0.25em;
+}
+button {
+	font: inherit;
+	cursor: pointer;
+}
+:focus-visible {
+	outline: 3px solid #fff;
+	outline-offset: 3px;
+	box-shadow: 0 0 0 3px #000;
+}
+/* 로고 그림의 네모난 가장자리가 카드 색과 자연스럽게 이어지게 한다. */
+.logo {
+	object-fit: contain;
+	mask-image: radial-gradient(closest-side, #000 86%, transparent);
+}
+/* 화면 하나를 채우는 판. 앞에는 제자리에 남는 .anchor가 온다. 고정되는 판은 이동 위치가 어긋나기 때문이다. */
+.panel {
+	min-height: calc(100svh - var(--top) - 12px);
+	margin: 0 var(--pad) 12px;
+	padding: clamp(28px, min(4vw, 6vh), 72px) clamp(28px, 4vw, 72px);
+	border-radius: 28px;
+	transform-origin: top;
+	scale: calc(1 - var(--out, 0) * 0.08);
+}
+.anchor {
+	scroll-margin-top: var(--top);
+}
+@media (max-width: 899px) {
+	.panel {
+		border-radius: 20px;
+	}
+}
+/* 두 값이 없으면 기울어지지 않은 모습이다. motion.js의 tilt가 채운다. */
+.tilt {
+	transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+	transition:
+		transform 0.35s ease-out,
+		scale 0.6s var(--spring);
+}
+
+/* 카드가 프로젝트 화면으로 커지는 전환 */
+::view-transition-group(project) {
+	animation-duration: 0.65s;
+	animation-timing-function: cubic-bezier(0.3, 1.25, 0.4, 1);
+	z-index: 1;
+}
+::view-transition-image-pair(project) {
+	border-radius: 24px;
+	overflow: clip;
+}
+::view-transition-old(project),
+::view-transition-new(project) {
+	height: 100%;
+	object-fit: cover;
+	object-position: left top;
+}
+::view-transition-old(root),
+::view-transition-new(root) {
+	animation-duration: 0.35s;
+}
+
+/* 화면을 쌓는 크기에서는 한 번 굴릴 때마다 다음 화면에 딱 멈춘다. */
+@media (min-width: 64em) and (min-height: 44em) {
+	:root {
+		--top: var(--head);
+	}
+	html {
+		scroll-snap-type: y mandatory;
+	}
+	/* 내용이 한 화면에 들어갈 때만 카드 더미처럼 겹쳐 쌓는다. */
+	.panel {
+		position: sticky;
+		top: var(--top);
+	}
+	.anchor,
+	main > section {
+		scroll-snap-align: start;
+		scroll-snap-stop: always;
+	}
+	main > section {
+		scroll-margin-top: var(--top);
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	html {
+		scroll-behavior: auto;
+	}
+	*,
+	*::before {
+		transition: none !important;
+		animation: none !important;
+	}
+}
