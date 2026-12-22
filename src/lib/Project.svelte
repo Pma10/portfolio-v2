@@ -161,7 +161,7 @@
 			align-items: stretch;
 		}
 		.logo {
-			height: 260px;
+			height: 200px;
 		}
 		.visual:not(.screens) {
 			order: -1;
@@ -171,6 +171,21 @@
 		}
 		.tabs button {
 			padding: 10px 18px;
+		}
+		.links a {
+			flex: 1;
+			text-align: center;
+			white-space: nowrap;
+		}
+		/* 줄이면 글자를 못 읽으므로 크게 두고 옆으로 밀어 본다. */
+		.frame {
+			overflow: auto hidden;
+			overscroll-behavior-x: contain;
+		}
+		.frame img {
+			width: 600px;
+			max-width: none;
+			transform: none;
 		}
 	}
 </style>

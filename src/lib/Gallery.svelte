@@ -186,8 +186,26 @@
 			display: none;
 		}
 		.cards {
+			grid-auto-rows: minmax(250px, 1fr);
+			gap: 8px;
+		}
+		.caption {
+			padding: 10px 14px 14px;
+			min-height: 8.25rem;
+			line-height: 1.4;
+		}
+		.caption strong {
+			font-size: clamp(1.125rem, 5.2vw, 1.375rem);
+		}
+		.pic .shot {
+			left: 14px;
+			top: 14px;
+			width: 460px;
+		}
+	}
+	@media (max-width: 359px) {
+		.cards {
 			grid-template-columns: 1fr;
-			grid-auto-rows: 320px;
 		}
 		.caption {
 			min-height: 0;

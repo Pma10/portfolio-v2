@@ -4,6 +4,7 @@
 
 	let current = $state('top');
 	let bar;
+	let timer;
 	let mark = $state(null);
 	let hover = $state(null);
 
@@ -17,11 +18,16 @@
 	function update() {
 		const anchors = [...document.querySelectorAll('.anchor')];
 		current = anchors.findLast((a) => a.getBoundingClientRect().top < innerHeight / 2)?.id ?? 'top';
+		// 두 스크롤이 겹치면 화면 이동이 끊기므로 화면이 멈춘 뒤에 메뉴를 민다.
+		clearTimeout(timer);
+		timer = setTimeout(center, 120);
+	}
+	/** 좁은 화면에서는 메뉴가 옆으로 밀리므로 지금 이름을 가운데로 데려온다. */
+	function center() {
+		bar.scrollTo({ left: mark.x - (bar.clientWidth - mark.w) / 2, behavior: 'smooth' });
 	}
 	function place() {
-		const link = bar.querySelector(`[data-to="${current}"]`);
-		// 좁은 화면에서는 프로젝트 이름이 숨겨져 있다.
-		mark = link?.offsetWidth ? box(link) : null;
+		mark = box(bar.querySelector(`[data-to="${current}"]`));
 	}
 	$effect(place);
 	$effect(() => {
@@ -29,7 +35,10 @@
 		// 글꼴이 늦게 도착해도 표시가 글자 폭에 맞는다.
 		const sizes = new ResizeObserver(place);
 		for (const link of bar.querySelectorAll('a')) sizes.observe(link);
-		return () => sizes.disconnect();
+		return () => {
+			clearTimeout(timer);
+			sizes.disconnect();
+		};
 	});
 </script>
 
@@ -64,7 +73,8 @@
 
 <style>
 	header {
-		position: relative;
+		position: sticky;
+		top: 0;
 		z-index: 2;
 		height: var(--head);
 		padding: 0 calc(var(--pad) - 4px);
@@ -121,15 +131,15 @@
 		background: #383838;
 		transition-duration: 0.3s;
 	}
-	@media (min-width: 64em) and (min-height: 44em) {
-		header {
-			position: sticky;
-			top: 0;
-		}
-	}
 	@media (max-width: 1023px) {
-		.projects {
-			display: none;
+		header {
+			display: flex;
+			overflow-x: auto;
+			overscroll-behavior-x: contain;
+			scrollbar-width: none;
+		}
+		a {
+			padding: 0 0.85em;
 		}
 	}
 </style>

@@ -21,7 +21,8 @@
 	<div class="intro">
 		<h2>만드는 것만큼<br />운영하는 것을 좋아합니다</h2>
 		<p>저는 현재 고등학교에 재학 중인 학생입니다. 주로 백엔드 쪽 개발을 위주로 합니다.</p>
-		<div class="projects" role="group" aria-label="프로젝트에 쓴 기술 보기">
+		<p class="hint" id="hint">프로젝트를 고르면 거기에 쓴 기술만 남습니다.</p>
+		<div class="projects" role="group" aria-labelledby="hint">
 			{#each projects as p (p.id)}
 				<button
 					type="button"
@@ -75,7 +76,10 @@
 		display: flex;
 		flex-wrap: wrap;
 		gap: 8px;
-		margin-top: 8px;
+	}
+	.hint {
+		margin: 8px 0 -12px;
+		color: #474747;
 	}
 	button {
 		display: flex;
@@ -148,6 +152,21 @@
 			flex-direction: column;
 			align-items: stretch;
 			justify-content: center;
+		}
+		/* 버튼 줄이 판의 가장자리까지 이어져 옆으로 밀린다. */
+		.intro {
+			grid-template-columns: minmax(0, 1fr);
+		}
+		.projects {
+			flex-wrap: nowrap;
+			overflow-x: auto;
+			overscroll-behavior-x: contain;
+			scrollbar-width: none;
+			margin-inline: calc(-1 * clamp(28px, 4vw, 72px));
+			padding-inline: clamp(28px, 4vw, 72px);
+		}
+		button {
+			flex: none;
 		}
 	}
 </style>
