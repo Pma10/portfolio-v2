@@ -23,6 +23,8 @@
 	>{/snippet}
 
 <section>
+	<!-- 휴대폰에는 위쪽 헤더가 없어 여기서 이름을 보여준다. -->
+	<p class="name">Pma</p>
 	<h1>
 		{@render word(server, 0)}와 {@render word(panel, 1)},<br />
 		{@render word(school, 2)}과 {@render word(bot, 3)}을 만들고<br class="wide" />
@@ -48,7 +50,7 @@
 						<img class="logo tilt" src={p.icon} alt="" />
 					{/if}
 				</span>
-				<span class="caption"><strong>{p.name}</strong>{p.short}</span>
+				<span class="caption"><strong>{p.name}</strong><span>{p.short}</span></span>
 			</a>
 		{/each}
 	</div>
@@ -62,6 +64,9 @@
 		overflow: clip;
 		gap: clamp(20px, 4vh, 48px);
 		padding: 12px var(--pad) var(--pad);
+	}
+	.name {
+		display: none;
 	}
 	h1 {
 		/* 튀어 오르는 카드가 글자를 가리지 않게 한다. */
@@ -178,21 +183,43 @@
 		.cards {
 			display: grid;
 			grid-template-columns: 1fr 1fr;
-			grid-auto-rows: minmax(300px, 1fr);
+			grid-auto-rows: minmax(270px, 1fr);
+		}
+	}
+	@media (max-width: 899px) {
+		section {
+			padding: 20px 16px var(--bottom);
+		}
+		.name {
+			display: block;
+			margin-bottom: -10px;
+			font-size: 2.75rem;
+			line-height: 1.1;
+			font-weight: 800;
+			letter-spacing: -0.04em;
 		}
 	}
 	@media (max-width: 599px) {
+		section {
+			gap: 18px;
+		}
 		.wide {
 			display: none;
 		}
+		h1 {
+			font-size: clamp(1.625rem, 8vw, 2.25rem);
+		}
+		/* 설명은 위 문장에 있으므로 네 장이 한눈에 들어오게 이름만 남긴다. */
+		.caption span {
+			display: none;
+		}
 		.cards {
-			grid-auto-rows: minmax(250px, 1fr);
+			grid-auto-rows: minmax(150px, 1fr);
 			gap: 8px;
 		}
 		.caption {
-			padding: 10px 14px 14px;
-			min-height: 8.25rem;
-			line-height: 1.4;
+			padding: 8px 14px 14px;
+			min-height: 0;
 		}
 		.caption strong {
 			font-size: clamp(1.125rem, 5.2vw, 1.375rem);
@@ -200,15 +227,7 @@
 		.pic .shot {
 			left: 14px;
 			top: 14px;
-			width: 460px;
-		}
-	}
-	@media (max-width: 359px) {
-		.cards {
-			grid-template-columns: 1fr;
-		}
-		.caption {
-			min-height: 0;
+			width: 400px;
 		}
 	}
 </style>

@@ -5,6 +5,8 @@
 	--head: 4.5rem;
 	/* 화면이 멈추는 높이. 고정된 헤더 바로 아래다. */
 	--top: var(--head);
+	/* 화면 아래에 비워 두는 높이. 휴대폰에서는 독이 여기에 놓인다. */
+	--bottom: 12px;
 	--pad: clamp(20px, 2.8vw, 48px);
 	/* 목표를 살짝 넘었다가 돌아오는 움직임 */
 	--spring: linear(0, 0.012 1.6%, 0.05 3.4%, 0.412 11.6%, 0.75 19.2%, 0.98 26.6%, 1.074 34.4%, 1.082 41.2%, 1.02 57%, 0.994 70.6%, 1);
@@ -50,19 +52,40 @@ button {
 }
 /* 화면 하나를 채우는 판. 앞에는 제자리에 남는 .anchor가 온다. 고정되는 판은 이동 위치가 어긋나기 때문이다. */
 .panel {
-	min-height: calc(100svh - var(--top) - 12px);
-	margin: 0 var(--pad) 12px;
+	/* 겹쳐 쌓인다. 화면보다 긴 판은 끝까지 읽은 뒤에 멈춘다. --h는 motion.js의 scene이 잰 높이다. */
+	position: sticky;
+	top: min(var(--top), calc(100svh - var(--h, 300svh) - var(--bottom)));
+	min-height: calc(100svh - var(--top) - var(--bottom));
+	margin: 0 var(--pad) var(--bottom);
 	padding: clamp(28px, min(4vw, 6vh), 72px) clamp(28px, 4vw, 72px);
 	border-radius: 28px;
 	transform-origin: top;
 	scale: calc(1 - var(--out, 0) * 0.08);
-}
-.anchor {
-	scroll-margin-top: var(--top);
+	/* 완전히 덮이면 다음 판의 둥근 모서리 뒤로 비치지 않게 한다. */
+	opacity: calc((1 - var(--out, 0)) * 100);
 }
 @media (max-width: 899px) {
+	:root {
+		--head: 0px;
+		--top: 8px;
+		--bottom: 72px;
+	}
 	.panel {
-		border-radius: 20px;
+		margin-inline: 8px;
+		padding: 20px;
+		border-radius: 24px;
+	}
+}
+.anchor,
+main > section {
+	scroll-snap-align: start;
+	scroll-snap-stop: always;
+	scroll-margin-top: var(--top);
+}
+/* 손가락으로 쓸면 한 화면씩 넘어간다. 화면보다 긴 판이 있으면 끝까지 읽을 수 있게 끈다. */
+@media (pointer: coarse) {
+	html.fits {
+		scroll-snap-type: y mandatory;
 	}
 }
 /* 두 값이 없으면 기울어지지 않은 모습이다. motion.js의 tilt가 채운다. */
@@ -98,19 +121,6 @@ button {
 @media (min-width: 64em) and (min-height: 44em) {
 	html {
 		scroll-snap-type: y mandatory;
-	}
-	/* 내용이 한 화면에 들어갈 때만 카드 더미처럼 겹쳐 쌓는다. */
-	.panel {
-		position: sticky;
-		top: var(--top);
-	}
-	.anchor,
-	main > section {
-		scroll-snap-align: start;
-		scroll-snap-stop: always;
-	}
-	main > section {
-		scroll-margin-top: var(--top);
 	}
 }
 

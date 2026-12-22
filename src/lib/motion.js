@@ -16,8 +16,19 @@ const schedule = () => (frame ||= requestAnimationFrame(update));
  * --in: 화면에 들어온 정도, --out: 다음 화면에 덮인 정도 (0~1)
  */
 export function scene(anchor) {
-	if (calm()) return;
 	const target = anchor.nextElementSibling;
+	const size = new ResizeObserver(() => {
+		target.style.setProperty('--h', `${target.offsetHeight}px`);
+		const root = document.documentElement;
+		const room = innerHeight - parseFloat(getComputedStyle(anchor).scrollMarginTop);
+		const bottom = parseFloat(getComputedStyle(root).getPropertyValue('--bottom'));
+		const fits = [...document.querySelectorAll('.panel')].every((p) => p.offsetHeight <= room - bottom + 1);
+		root.classList.toggle('fits', fits && document.querySelector('main > section').offsetHeight <= innerHeight + 1);
+	});
+	size.observe(target);
+	// 첫 화면만 달라져도(글꼴이 늦게 도착한 때 등) 다시 판단한다.
+	size.observe(document.body);
+	if (calm()) return () => size.disconnect();
 	const next = target.nextElementSibling;
 	const run = () => {
 		// 고정되거나 변형된 화면 대신, 제자리에 있는 기준점의 위치를 잰다.
@@ -26,7 +37,8 @@ export function scene(anchor) {
 		const left = document.documentElement.scrollHeight - innerHeight - scrollY;
 		const distance = Math.min(innerHeight * 0.75, innerHeight - top + left);
 		target.style.setProperty('--in', clamp((innerHeight - top) / distance).toFixed(3));
-		const covered = next ? clamp(1 - next.getBoundingClientRect().top / target.offsetHeight) : 0;
+		const stop = parseFloat(getComputedStyle(anchor).scrollMarginTop);
+		const covered = next ? clamp(1 - (next.getBoundingClientRect().top - stop) / target.offsetHeight) : 0;
 		target.style.setProperty('--out', covered.toFixed(3));
 	};
 	scenes.add(run);
@@ -36,6 +48,7 @@ export function scene(anchor) {
 		addEventListener('resize', schedule);
 	}
 	return () => {
+		size.disconnect();
 		scenes.delete(run);
 		if (scenes.size) return;
 		removeEventListener('scroll', schedule);
@@ -60,7 +73,7 @@ export function pager(main) {
 	let busy = 0;
 	const wheel = (e) => {
 		if (e.ctrlKey || Math.abs(e.deltaX) > Math.abs(e.deltaY) || !e.deltaY) return;
-		if (getComputedStyle(document.documentElement).scrollSnapType === 'none') return;
+		if (getComputedStyle(document.documentElement).scrollSnapType !== 'y mandatory') return;
 		e.preventDefault();
 
 		// 화면이 버벅여도 실제로 굴린 간격을 재도록 이벤트가 생긴 시각을 쓴다.

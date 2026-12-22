@@ -4,7 +4,6 @@
 
 	let current = $state('top');
 	let bar;
-	let timer;
 	let mark = $state(null);
 	let hover = $state(null);
 
@@ -18,13 +17,6 @@
 	function update() {
 		const anchors = [...document.querySelectorAll('.anchor')];
 		current = anchors.findLast((a) => a.getBoundingClientRect().top < innerHeight / 2)?.id ?? 'top';
-		// 두 스크롤이 겹치면 화면 이동이 끊기므로 화면이 멈춘 뒤에 메뉴를 민다.
-		clearTimeout(timer);
-		timer = setTimeout(center, 120);
-	}
-	/** 좁은 화면에서는 메뉴가 옆으로 밀리므로 지금 이름을 가운데로 데려온다. */
-	function center() {
-		bar.scrollTo({ left: mark.x - (bar.clientWidth - mark.w) / 2, behavior: 'smooth' });
 	}
 	function place() {
 		mark = box(bar.querySelector(`[data-to="${current}"]`));
@@ -35,18 +27,23 @@
 		// 글꼴이 늦게 도착해도 표시가 글자 폭에 맞는다.
 		const sizes = new ResizeObserver(place);
 		for (const link of bar.querySelectorAll('a')) sizes.observe(link);
-		return () => {
-			clearTimeout(timer);
-			sizes.disconnect();
-		};
+		return () => sizes.disconnect();
 	});
 </script>
 
 <svelte:window onscroll={update} onresize={update} />
 
-{#snippet to(id, href, label)}
-	<a {href} data-to={id} aria-current={mark && current === id ? 'true' : undefined}>{label}</a>
+<!-- 넓은 화면에는 이름이, 휴대폰의 아래쪽 독에는 아이콘이 보인다. -->
+{#snippet to(id, href, label, icon)}
+	<a {href} data-to={id} aria-current={mark && current === id ? 'true' : undefined}>
+		{#if icon}<span class="icon">{@render icon()}</span>{/if}<span class={{ label: icon }}>{label}</span>
+	</a>
 {/snippet}
+{#snippet glyph(d)}
+	<svg viewBox="0 0 24 24" aria-hidden="true"><path {d} /></svg>
+{/snippet}
+{#snippet code()}{@render glyph('M8 6l-6 6 6 6M16 6l6 6-6 6')}{/snippet}
+{#snippet letter()}{@render glyph('M3 5h18v14H3zM3 6l9 7 9-7')}{/snippet}
 
 <!-- 보이는 효과만 더한다. 링크는 그대로 키보드로 쓸 수 있다. -->
 <!-- svelte-ignore a11y_no_static_element_interactions -->
@@ -62,12 +59,15 @@
 	{#if mark}<span class="mark" style:width="{mark.w}px" style:translate="{mark.x}px"></span>{/if}
 	<div class="home">{@render to('top', '#top', 'Pma')}</div>
 	<nav class="projects" aria-label="Skills와 프로젝트">
-		{@render to('skills', '#skills', 'Skills')}
-		{#each projects as p (p.id)}{@render to(p.id, `#${p.id}`, p.name)}{/each}
+		{@render to('skills', '#skills', 'Skills', code)}
+		{#each projects as p (p.id)}
+			{#snippet logo()}<img src={p.icon} alt="" />{/snippet}
+			{@render to(p.id, `#${p.id}`, p.name, logo)}
+		{/each}
 	</nav>
 	<nav class="contact" aria-label="연락처">
-		<a href="https://github.com/Pma10">GitHub</a>
-		{@render to('contact', '#contact', 'Contact')}
+		<a class="github" href="https://github.com/Pma10">GitHub</a>
+		{@render to('contact', '#contact', 'Contact', letter)}
 	</nav>
 </header>
 
@@ -131,15 +131,81 @@
 		background: #383838;
 		transition-duration: 0.3s;
 	}
+	.icon {
+		display: none;
+	}
 	@media (max-width: 1023px) {
-		header {
-			display: flex;
-			overflow-x: auto;
-			overscroll-behavior-x: contain;
-			scrollbar-width: none;
-		}
 		a {
 			padding: 0 0.85em;
+		}
+	}
+	@media (max-width: 899px) {
+		header {
+			position: fixed;
+			top: auto;
+			bottom: 8px;
+			left: 50%;
+			translate: -50%;
+			display: flex;
+			width: min(calc(100% - 16px), 420px);
+			height: 56px;
+			padding: 6px;
+			border-radius: 20px;
+			/* Chez 아이콘의 바탕보다 어두워야 아이콘이 묻히지 않는다. */
+			background: #171717;
+			box-shadow: inset 0 0 0 1px #3a3a3a;
+		}
+		.home,
+		nav {
+			display: contents;
+		}
+		a {
+			flex: 1;
+			display: grid;
+			place-items: center;
+			height: 44px;
+			padding: 0;
+		}
+		.home a {
+			font-size: 1.125rem;
+		}
+		.icon {
+			display: block;
+			transition: scale 0.5s var(--spring);
+		}
+		[aria-current] .icon {
+			scale: 1.12;
+		}
+		.icon :is(img, svg) {
+			display: block;
+			width: 30px;
+			height: 30px;
+			border-radius: 9px;
+		}
+		.icon svg {
+			padding: 2px;
+			fill: none;
+			stroke: currentColor;
+			stroke-width: 2.2;
+			stroke-linecap: round;
+			stroke-linejoin: round;
+		}
+		/* 이름은 화면 낭독기에 남긴다. */
+		.label {
+			position: absolute;
+			width: 1px;
+			height: 1px;
+			overflow: hidden;
+			clip-path: inset(50%);
+		}
+		/* GitHub 링크는 Contact 화면에 있다. */
+		.github {
+			display: none;
+		}
+		.mark {
+			top: 6px;
+			height: 44px;
+			border-radius: 14px;
 		}
 	}
 </style>

@@ -87,7 +87,6 @@
 	}
 	@media (max-width: 599px) {
 		section {
-			min-height: 68svh;
 			gap: 24px;
 		}
 		/* 버튼을 엄지가 닿는 아래쪽에 크게 둔다. */

@@ -21,7 +21,7 @@
 	<div class="intro">
 		<h2>만드는 것만큼<br />운영하는 것을 좋아합니다</h2>
 		<p>저는 현재 고등학교에 재학 중인 학생입니다. 주로 백엔드 쪽 개발을 위주로 합니다.</p>
-		<p class="hint" id="hint">프로젝트를 고르면 거기에 쓴 기술만 남습니다.</p>
+		<p class="hint" id="hint">프로젝트를 고르면 쓴 기술만 남습니다.</p>
 		<div class="projects" role="group" aria-labelledby="hint">
 			{#each projects as p (p.id)}
 				<button
@@ -151,22 +151,56 @@
 			display: flex;
 			flex-direction: column;
 			align-items: stretch;
-			justify-content: center;
+			justify-content: space-between;
+			gap: 12px;
 		}
-		/* 버튼 줄이 판의 가장자리까지 이어져 옆으로 밀린다. */
 		.intro {
 			grid-template-columns: minmax(0, 1fr);
+			gap: 10px;
 		}
+		.intro p {
+			line-height: 1.5;
+			letter-spacing: -0.02em;
+			text-wrap: pretty;
+		}
+		.hint {
+			margin: 0;
+		}
+		/* 버튼 줄이 판의 가장자리까지 이어져 옆으로 밀린다. */
 		.projects {
 			flex-wrap: nowrap;
 			overflow-x: auto;
-			overscroll-behavior-x: contain;
 			scrollbar-width: none;
-			margin-inline: calc(-1 * clamp(28px, 4vw, 72px));
-			padding-inline: clamp(28px, 4vw, 72px);
+			margin: 0 -20px;
+			padding: 0 20px;
 		}
 		button {
 			flex: none;
+		}
+		dl {
+			gap: 4px;
+		}
+		dl > div {
+			gap: 0 0.8em;
+			font-size: clamp(1.1875rem, 5.3vw, 1.75rem);
+		}
+		dt {
+			line-height: 1.25;
+		}
+		dd {
+			line-height: 1.35;
+		}
+	}
+	@media (min-width: 600px) and (max-width: 899px) {
+		section {
+			justify-content: center;
+			gap: 40px;
+		}
+		dl {
+			gap: 24px;
+		}
+		dl > div {
+			font-size: clamp(1.75rem, 4.6vw, 2.5rem);
 		}
 	}
 </style>
